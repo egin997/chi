@@ -47,7 +47,7 @@ class SemanticDedupService:
         directory = self.vault.config.derived_path / "benchmarks"
         directory.mkdir(parents=True, exist_ok=True)
         report_path = directory / f"{report.benchmark_id}.json"
-        relative_path = str(report_path.relative_to(self.vault.config.root))
+        relative_path = report_path.relative_to(self.vault.config.root).as_posix()
         persisted = replace(report, report_path=relative_path)
         payload = persisted.to_dict()
         temporary = report_path.with_suffix(".json.tmp")

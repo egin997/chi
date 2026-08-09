@@ -1,8 +1,8 @@
 # Project State
 - Project: Chimera v2 + Chimera Publisher + Knowledge Library + Dataset Factory
-- Roadmap phase: Phase 3 — Dataset Factory 2.0 COMPLETE in 1.3.0
-- Active roadmap transition: Phase 4 — Evaluation Infrastructure is next
-- Version: 1.3.0
+- Roadmap phase: Phase 4 — Evaluation Infrastructure ACTIVE; P4.1 accepted
+- Active roadmap milestone: P4.2 — contamination firewall and Eval Factory foundation
+- Version: 1.4.0a1 (P4.1 checkpoint)
 - Verified baseline: 1.2.0 (Knowledge Library 2.0)
 - Publisher baseline: Publisher 1.0 remains a protected regression contract
 - Knowledge Library baseline: 1.2.0 remains frozen; Vault metadata + immutable objects remain authoritative
@@ -12,4 +12,8 @@
 - Governance rule: uncertainty/license/manual-review state is propagated or explicitly filtered; it must not be silently erased
 - Reproducibility rule: deterministic acceptance uses fixed logical inputs + injectable clock and must reproduce dataset ID/fingerprint/export/manifest across roots
 - Phase 3 completion requires the canonical 1.3.0 release verification artifacts; source status alone is not sufficient evidence
-- Next roadmap phase: Phase 4 — Evaluation Infrastructure
+- Evaluation authority: the dedicated Evaluation Vault is authoritative only for held-out eval items and immutable eval snapshots; it is not a dataset/training registry
+- Held-out rule: `held_out=true`, evaluation-only governance, immutable identity, and protected-content fingerprints are mandatory; exact content and explicit eval markers fail closed at Knowledge Vault ingestion and dataset persistence/materialization
+- Evaluation reproducibility rule: snapshot/release identity excludes machine paths and wall-clock timestamps; fixed logical inputs reproduce snapshot ID, release ID, manifest, and JSONL bytes across roots
+- P4.1 acceptance: 16 held-out items across 6 tasks, 4 languages, and text/image/audio/video, including deliberate contamination, corrupt-guard, tamper, and post-snapshot mutation fixtures
+- Next roadmap milestone: P4.2 — contamination firewall and Eval Factory foundation

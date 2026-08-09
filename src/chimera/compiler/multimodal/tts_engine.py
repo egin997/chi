@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -194,9 +195,17 @@ class PiperTTSEngine:
             json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         )
 
+    def _command_prefix(self) -> list[str]:
+        # Windows does not execute POSIX shebang fixtures directly. Invoking a
+        # shebang-marked Python adapter with the active interpreter preserves the
+        # shell-free argument contract while real Piper executables remain direct.
+        if sys.platform == "win32" and self.executable.read_bytes().startswith(b"#!"):
+            return [sys.executable, str(self.executable)]
+        return [str(self.executable)]
+
     def _read_version(self) -> str | None:
         process = subprocess.run(
-            [str(self.executable), "--version"],
+            [*self._command_prefix(), "--version"],
             check=False,
             capture_output=True,
             text=True,
@@ -229,7 +238,7 @@ class PiperTTSEngine:
         with tempfile.TemporaryDirectory(prefix="chimera-tts-") as temporary:
             output = Path(temporary) / "output.wav"
             command = [
-                str(self.executable),
+                *self._command_prefix(),
                 "--model",
                 str(self.model_path),
                 "--output_file",

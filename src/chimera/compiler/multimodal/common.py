@@ -8,6 +8,7 @@ from chimera.compiler.exporters import write_json, write_jsonl
 from chimera.compiler.multimodal.recipes import LicensePolicy
 from chimera.compiler.service import CompilationReport
 from chimera.core.models import utc_now_iso
+from chimera.evaluation_vault.guard import assert_training_samples_allowed
 from chimera.vault.deduplication import sha256_bytes, sha256_text, stable_id
 from chimera.vault.repository import KnowledgeVault
 from chimera.vault.sqlite import SQLiteVault
@@ -66,6 +67,11 @@ def finalize_dataset(
     manifest_extra: dict[str, Any],
 ) -> CompilationReport:
     valid_samples = [item for item in samples if item["valid"]]
+    assert_training_samples_allowed(
+        vault.config.root,
+        samples,
+        boundary="multimodal dataset artifact materialization",
+    )
     if len(valid_samples) != len(exports):
         raise RuntimeError("Valid sample count does not match export count")
     dataset_fingerprint = sha256_text(
@@ -144,11 +150,11 @@ def finalize_dataset(
         "updated_at": now,
         "artifacts": {
             "canonical_samples": {
-                "path": str(derived_file.relative_to(vault.config.root)),
+                "path": derived_file.relative_to(vault.config.root).as_posix(),
                 "sha256": derived_checksum,
             },
             "export": {
-                "path": str(export_file.relative_to(vault.config.root)),
+                "path": export_file.relative_to(vault.config.root).as_posix(),
                 "sha256": export_checksum,
             },
         },
@@ -171,8 +177,8 @@ def finalize_dataset(
         "rejected_count": rejected_count,
         "quality_score": quality_score,
         "fingerprint": dataset_fingerprint,
-        "export_path": str(export_file.relative_to(vault.config.root)),
-        "manifest_path": str(manifest_file.relative_to(vault.config.root)),
+        "export_path": export_file.relative_to(vault.config.root).as_posix(),
+        "manifest_path": manifest_file.relative_to(vault.config.root).as_posix(),
         "created_at": created_at,
         "updated_at": now,
     }
@@ -192,6 +198,6 @@ def finalize_dataset(
         source_snapshot=source_snapshot,
         fingerprint=dataset_fingerprint,
         output_format=output_format,
-        export_path=str(export_file.relative_to(vault.config.root)),
-        manifest_path=str(manifest_file.relative_to(vault.config.root)),
+        export_path=export_file.relative_to(vault.config.root).as_posix(),
+        manifest_path=manifest_file.relative_to(vault.config.root).as_posix(),
     )

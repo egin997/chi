@@ -54,6 +54,7 @@ SQLite is authoritative for identity and structured state. Content-addressed fil
 - `AssetRepresentation`: raw or derived physical representation of an asset.
 - `Chunk`: exact source range under an immutable chunk profile.
 - `DatasetSample`: task-neutral sample linked to document/chunk/asset/annotation evidence.
+- `EvalItem`: immutable, governed, explicitly held-out evaluation record with task/language/modality metadata. It belongs only to Evaluation Vault and is never a training sample authority.
 - `RelationAssertion`: stable semantic edge.
 - `RelationEvidence`: producer-specific, versioned evidence supporting an assertion.
 
@@ -127,6 +128,14 @@ Model paths do not enter provider or profile identity; model bytes do.
 Dataset identity includes recipe fingerprint, compiler version, source snapshot, selected observations, output profile, and generator identity. Machine-local executable paths and transient timestamps are excluded from stable identity. Tool/model checksums remain included.
 
 `quality_score` measures structural validity, integrity, uniqueness where applicable, and traceability. It is not certification of semantic correctness, fairness, safety, perceptual quality, or legal compatibility.
+
+## Evaluation Vault and held-out boundary
+
+Evaluation Vault is a dedicated SQLite authority under `storage/evaluation/`. It owns evaluation item identity, immutable membership snapshots, and deterministic JSONL releases. It deliberately has no `datasets` or `dataset_samples` tables; Dataset Factory continues to use the original Vault registry as its only training authority.
+
+An eval item must declare `held_out=true`, task, language, modality, provenance, license status, and governance restricting use to evaluation with `training_allowed=false`. Its identity fingerprints the complete governed record. Snapshot identity fingerprints sorted item identities; release identity fingerprints the frozen snapshot and canonical export contract. Timestamps and filesystem roots are excluded.
+
+Knowledge ingestion and every central dataset materialization/persistence boundary consult a protected exact-content index plus explicit held-out markers. If an Evaluation Vault database exists but cannot be validated, the training boundary fails closed. P4.1 makes no near/semantic matching quality claim; that broader contamination firewall is P4.2.
 
 ## Asset and annotation history
 

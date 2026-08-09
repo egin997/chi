@@ -5,6 +5,8 @@ import math
 import os
 import sqlite3
 import tempfile
+import time
+from contextlib import closing
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Iterable, Protocol
@@ -97,7 +99,7 @@ class SQLiteExactVectorIndex:
         # effectively O(N^2) *database/JSON overhead*. Cache the immutable index
         # once per reader so the remaining cost is only the intended cosine scan.
         if self._records is None:
-            with self._connect() as connection:
+            with closing(self._connect()) as connection:
                 rows = connection.execute(
                     "SELECT document_id, vector_json FROM vectors ORDER BY document_id"
                 ).fetchall()
@@ -206,7 +208,10 @@ class SemanticIndexService:
         os.close(fd)
         temporary_path = Path(temporary_name)
         try:
-            with sqlite3.connect(temporary_path) as connection:
+            # sqlite3.Connection's context manager commits or rolls back but does not
+            # close the handle. Explicit closing is required before atomic replace on
+            # Windows, where an open SQLite handle locks the temporary file.
+            with closing(sqlite3.connect(temporary_path)) as connection:
                 connection.executescript(
                     """
                     PRAGMA journal_mode = DELETE;
@@ -239,9 +244,21 @@ class SemanticIndexService:
                 integrity = connection.execute("PRAGMA integrity_check").fetchone()[0]
                 if integrity != "ok":
                     raise RuntimeError(f"Temporary vector index integrity failure: {integrity}")
-            os.replace(temporary_path, path)
+            for attempt in range(6):
+                try:
+                    os.replace(temporary_path, path)
+                    break
+                except PermissionError:
+                    if attempt == 5:
+                        raise
+                    time.sleep(0.025 * (attempt + 1))
         finally:
-            temporary_path.unlink(missing_ok=True)
+            try:
+                temporary_path.unlink(missing_ok=True)
+            except PermissionError:
+                # Preserve the atomic-replace error after bounded retries; a locked
+                # unregistered temp file is safer than masking the primary failure.
+                pass
 
     @staticmethod
     def _write_jsonl(
@@ -294,7 +311,7 @@ class SemanticIndexService:
                     document_count=int(manifest["document_count"]),
                     dimensions=int(manifest["dimensions"]),
                     backend=str(manifest["backend"]),
-                    path=str(index_path.relative_to(self.vault.config.root)),
+                    path=index_path.relative_to(self.vault.config.root).as_posix(),
                     reused=True,
                 )
 
@@ -371,7 +388,7 @@ class SemanticIndexService:
             document_count=len(records),
             dimensions=provider.dimensions,
             backend=profile.index.backend,
-            path=str(index_path.relative_to(self.vault.config.root)),
+            path=index_path.relative_to(self.vault.config.root).as_posix(),
             reused=False,
         )
 
@@ -417,7 +434,7 @@ class SemanticIndexService:
         actual_records: list[dict[str, str]] = []
         try:
             if profile.index.backend == "sqlite_exact_v1":
-                with sqlite3.connect(index_path) as connection:
+                with closing(sqlite3.connect(index_path)) as connection:
                     integrity = connection.execute("PRAGMA integrity_check").fetchone()[0]
                     if integrity != "ok":
                         errors.append(f"sqlite integrity failure: {integrity}")

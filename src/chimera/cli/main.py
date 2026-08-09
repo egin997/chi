@@ -24,6 +24,7 @@ from chimera.compiler.multimodal import (
 from chimera.compiler.recipes import load_recipe
 from chimera.compiler.recipes.models import SUPPORTED_FORMATS
 from chimera.core.config import StorageConfig
+from chimera.evaluation_vault import EvalItem, EvaluationVault
 from chimera.intelligence import (
     EmbeddingAdmissionService,
     SemanticDedupService,
@@ -336,6 +337,44 @@ def build_parser() -> argparse.ArgumentParser:
     doctor = commands.add_parser("doctor", help="Audit vault and derived-state integrity")
     doctor.add_argument("--storage", type=Path, default=Path("storage"))
 
+    evaluation = commands.add_parser(
+        "evaluation", help="Manage authoritative held-out evaluation items"
+    )
+    evaluation_commands = evaluation.add_subparsers(
+        dest="evaluation_command", required=True
+    )
+    evaluation_import = evaluation_commands.add_parser(
+        "import", help="Register strict evaluation-item JSONL"
+    )
+    evaluation_import.add_argument("corpus", type=Path)
+    evaluation_import.add_argument("--storage", type=Path, default=Path("storage"))
+    evaluation_list = evaluation_commands.add_parser("list", help="List evaluation items")
+    evaluation_list.add_argument("--storage", type=Path, default=Path("storage"))
+    evaluation_snapshot = evaluation_commands.add_parser(
+        "snapshot", help="Freeze current evaluation membership"
+    )
+    evaluation_snapshot.add_argument("--storage", type=Path, default=Path("storage"))
+    evaluation_export = evaluation_commands.add_parser(
+        "export", help="Export a deterministic frozen evaluation snapshot"
+    )
+    evaluation_export.add_argument("snapshot_id")
+    evaluation_export.add_argument("--output", type=Path)
+    evaluation_export.add_argument("--storage", type=Path, default=Path("storage"))
+    evaluation_verify_snapshot = evaluation_commands.add_parser(
+        "verify-snapshot", help="Verify frozen snapshot identity and item integrity"
+    )
+    evaluation_verify_snapshot.add_argument("snapshot_id")
+    evaluation_verify_snapshot.add_argument("--storage", type=Path, default=Path("storage"))
+    evaluation_verify_release = evaluation_commands.add_parser(
+        "verify-release", help="Verify evaluation release files and snapshot binding"
+    )
+    evaluation_verify_release.add_argument("manifest", type=Path)
+    evaluation_verify_release.add_argument("--storage", type=Path, default=Path("storage"))
+    evaluation_integrity = evaluation_commands.add_parser(
+        "integrity", help="Verify all evaluation items and snapshots"
+    )
+    evaluation_integrity.add_argument("--storage", type=Path, default=Path("storage"))
+
     commands.add_parser("version", help="Print the Chimera version")
     return parser
 
@@ -346,6 +385,50 @@ def main(argv: list[str] | None = None) -> None:
         print(json.dumps({"version": __version__}, indent=2))
         return
     storage = StorageConfig(args.storage.resolve())
+    if args.command == "evaluation":
+        evaluation_vault = EvaluationVault(storage)
+        if args.evaluation_command == "import":
+            items: list[EvalItem] = []
+            try:
+                for line_number, line in enumerate(
+                    args.corpus.read_text(encoding="utf-8").splitlines(), 1
+                ):
+                    if line.strip():
+                        items.append(EvalItem.from_dict(json.loads(line)))
+                records = evaluation_vault.register_many(items)
+            except (OSError, ValueError, json.JSONDecodeError) as exc:
+                raise SystemExit(f"Evaluation corpus import failed: {exc}") from exc
+            print(json.dumps({"registered": len(records), "items": records}, indent=2, ensure_ascii=False))
+            return
+        if args.evaluation_command == "list":
+            print(json.dumps(evaluation_vault.list_items(), indent=2, ensure_ascii=False))
+            return
+        if args.evaluation_command == "snapshot":
+            print(json.dumps(evaluation_vault.create_snapshot(), indent=2, ensure_ascii=False))
+            return
+        if args.evaluation_command == "export":
+            output = args.output.resolve() if args.output is not None else None
+            print(
+                json.dumps(
+                    evaluation_vault.export_snapshot(args.snapshot_id, output_root=output),
+                    indent=2,
+                    ensure_ascii=False,
+                )
+            )
+            return
+        if args.evaluation_command == "verify-snapshot":
+            report = evaluation_vault.verify_snapshot(args.snapshot_id)
+            print(json.dumps(report, indent=2, ensure_ascii=False))
+            raise SystemExit(0 if report["status"] == "pass" else 2)
+        if args.evaluation_command == "verify-release":
+            report = evaluation_vault.verify_release(args.manifest)
+            print(json.dumps(report, indent=2, ensure_ascii=False))
+            raise SystemExit(0 if report["status"] == "pass" else 2)
+        if args.evaluation_command == "integrity":
+            report = evaluation_vault.verify_integrity()
+            print(json.dumps(report, indent=2, ensure_ascii=False))
+            raise SystemExit(0 if report["status"] == "pass" else 2)
+        raise SystemExit("Unsupported evaluation command")
     vault = KnowledgeVault(storage)
 
     if args.command == "publish":

@@ -9,6 +9,7 @@ from typing import Any, Callable
 
 from chimera import __version__
 from chimera.compiler.exporters import write_json, write_jsonl
+from chimera.evaluation_vault.guard import assert_training_samples_allowed
 from chimera.compiler.lineage import bind_documents_to_snapshot, governance_errors, snapshot_binding
 from chimera.compiler.recipes.models import GovernanceSpec, SplitSpec
 from chimera.compiler.registry import DatasetRegistry
@@ -751,6 +752,11 @@ class MultimodalDatasetFactory:
         derived_file = self.vault.config.derived_path / dataset_id / "samples.jsonl"
         export_file = self.vault.config.exports_path / dataset_id / f"{spec.output_format}.jsonl"
         manifest_file = self.vault.config.exports_path / dataset_id / "manifest.json"
+        assert_training_samples_allowed(
+            self.vault.config.root,
+            samples,
+            boundary="strategic multimodal training artifact materialization",
+        )
         _, canonical_checksum = write_jsonl(derived_file, (
             {key: item[key] for key in ("id", "task", "input", "output", "metadata", "fingerprint", "valid", "validation")}
             for item in samples
@@ -768,7 +774,7 @@ class MultimodalDatasetFactory:
                     for item in valid if item["metadata"]["split"] == split_name
                 ]
                 count, checksum = write_jsonl(path, rows)
-                split_files[split_name] = {"path": str(path.relative_to(self.vault.config.root)), "sha256": checksum, "sample_count": count}
+                split_files[split_name] = {"path": path.relative_to(self.vault.config.root).as_posix(), "sha256": checksum, "sample_count": count}
 
         modality_counts: dict[str, int] = {}
         task_counts: dict[str, int] = {}
@@ -807,8 +813,8 @@ class MultimodalDatasetFactory:
                 "annotation_binding": "snapshot-sidecar-checksum-and-count-v1",
             },
             "files": {
-                "canonical_samples": {"path": str(derived_file.relative_to(self.vault.config.root)), "sha256": canonical_checksum},
-                "export": {"path": str(export_file.relative_to(self.vault.config.root)), "sha256": export_checksum},
+                "canonical_samples": {"path": derived_file.relative_to(self.vault.config.root).as_posix(), "sha256": canonical_checksum},
+                "export": {"path": export_file.relative_to(self.vault.config.root).as_posix(), "sha256": export_checksum},
                 "splits": split_files,
             },
         }
@@ -819,8 +825,8 @@ class MultimodalDatasetFactory:
             "output_format": spec.output_format, "status": "completed" if valid else "completed_empty",
             "generated_count": generated_count, "sample_count": sample_count, "rejected_count": rejected_count,
             "quality_score": quality_score, "fingerprint": dataset_fingerprint,
-            "export_path": str(export_file.relative_to(self.vault.config.root)),
-            "manifest_path": str(manifest_file.relative_to(self.vault.config.root)),
+            "export_path": export_file.relative_to(self.vault.config.root).as_posix(),
+            "manifest_path": manifest_file.relative_to(self.vault.config.root).as_posix(),
             "created_at": created_at, "updated_at": now,
         }
         with SQLiteVault(self.vault.config.database_path) as database:

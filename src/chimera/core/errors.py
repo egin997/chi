@@ -8,3 +8,7 @@ class UnsupportedSourceError(ChimeraError):
 
 class IntegrityError(ChimeraError):
     """Raised when persisted content does not match its checksum."""
+
+
+class HeldOutContaminationError(IntegrityError):
+    """Raised when evaluation-only material reaches a training authority boundary."""

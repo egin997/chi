@@ -11,6 +11,7 @@ from typing import Any, Iterable, Sequence
 
 from chimera import __version__
 from chimera.compiler.registry import DatasetRegistry
+from chimera.evaluation_vault.guard import assert_training_samples_allowed
 from chimera.intelligence.embeddings import EmbeddingProvider, cosine
 from chimera.parsers.text import normalize_text
 from chimera.vault.deduplication import sha256_bytes, sha256_text, stable_id
@@ -415,6 +416,12 @@ def build_quality_release(
 ) -> dict[str, Any]:
     rows, refs = collect_registered_samples(sources)
     assigned, contamination = apply_quality_splits(rows, config, semantic_provider=semantic_provider)
+    for storage_root in sorted({source.vault.config.root for source in sources}):
+        assert_training_samples_allowed(
+            storage_root,
+            assigned,
+            boundary="dataset quality release materialization",
+        )
     leakage = leakage_report(assigned, config, semantic_provider=semantic_provider)
     if not leakage["passed"]:
         raise RuntimeError("quality split assignment failed to contain contamination groups")
@@ -438,7 +445,7 @@ def build_quality_release(
         rows_for_split = [row for row in assigned if row["metadata"]["split"] == split]
         path = root / "splits" / f"{split}.jsonl"
         count, checksum = _write_jsonl(path, rows_for_split)
-        split_files[split] = {"path": str(path.relative_to(output_root)), "sample_count": count, "sha256": checksum}
+        split_files[split] = {"path": path.relative_to(output_root).as_posix(), "sample_count": count, "sha256": checksum}
     quality_path = root / "quality.json"
     coverage_path = root / "coverage.json"
     contamination_path = root / "contamination.json"
@@ -465,10 +472,10 @@ def build_quality_release(
             "leakage_passed": leakage["passed"],
         },
         "files": {
-            "canonical_samples": {"path": str(canonical_path.relative_to(output_root)), "sha256": canonical_sha},
-            "quality": {"path": str(quality_path.relative_to(output_root)), "sha256": quality_sha},
-            "coverage": {"path": str(coverage_path.relative_to(output_root)), "sha256": coverage_sha},
-            "contamination": {"path": str(contamination_path.relative_to(output_root)), "sha256": contamination_sha},
+            "canonical_samples": {"path": canonical_path.relative_to(output_root).as_posix(), "sha256": canonical_sha},
+            "quality": {"path": quality_path.relative_to(output_root).as_posix(), "sha256": quality_sha},
+            "coverage": {"path": coverage_path.relative_to(output_root).as_posix(), "sha256": coverage_sha},
+            "contamination": {"path": contamination_path.relative_to(output_root).as_posix(), "sha256": contamination_sha},
             "splits": split_files,
         },
     }

@@ -4,6 +4,8 @@
 
 Chimera v2 1.0 is the locked local-first core for acquiring multimodal sources, preserving them in a reproducible knowledge vault, and compiling audited datasets through strict recipes. Version 1.1.0a1 begins the separate **Chimera Publisher** product track without changing the 1.0 source-of-truth contracts.
 
+Version 1.4.0a1 activates Phase 4 with the P4.1 Evaluation Vault checkpoint. Held-out evaluation items now have a separate immutable authority and are blocked from Knowledge Library ingestion and Dataset Factory training persistence/materialization.
+
 ## What 1.0 includes
 
 ### Acquisition
@@ -102,6 +104,22 @@ chimera vault show <document-id> --storage ./storage
 chimera dataset list --storage ./storage
 chimera dataset show <dataset-id> --storage ./storage
 ```
+
+## Evaluation Vault (P4.1)
+
+Evaluation corpora are strict JSONL records with explicit `held_out=true`, task/language/modality metadata, provenance, license status, and evaluation-only governance.
+
+```bash
+chimera evaluation import benchmarks/evaluation_p4_1_acceptance.jsonl --storage ./storage
+chimera evaluation list --storage ./storage
+chimera evaluation snapshot --storage ./storage
+chimera evaluation export <snapshot-id> --storage ./storage
+chimera evaluation verify-snapshot <snapshot-id> --storage ./storage
+chimera evaluation verify-release <manifest.json> --storage ./storage
+chimera evaluation integrity --storage ./storage
+```
+
+Evaluation Vault does not replace the Dataset Factory registry. It is authoritative only for held-out evaluation membership and releases. Existing or corrupt evaluation guard state is handled fail-closed at training boundaries.
 
 ## Chimera Publisher 1.0
 

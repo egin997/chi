@@ -14,13 +14,15 @@
   - [x] **P3.4 — Tool-use trajectories**: capability-derived tool selection, schemas/calls/results, permission/error/retry/fallback trajectories, tool-grounded validation, persona-decision invariance, redaction, and leakage-safe execution traces.
   - [x] **P3.5 — Multimodal training datasets**: snapshot-bound OCR/STT/vision/video samples, frozen sidecar/annotation binding, raw/derived asset lineage, media-governance propagation, shared-asset split grouping, and modality-aware leak checks.
   - [x] **P3.6 — Dataset quality/release hardening**: exact/near/provider-backed semantic contamination firewall, cross-task grouping, structural quality scoring, global mixture/coverage reports, 1,476-sample realistic acceptance, deterministic bundle verification, and final release hardening.
-- [ ] **Phase 4 — Evaluation Infrastructure**: Evaluation Vault, contamination firewall, and Eval Factory.
+- [ ] **Phase 4 — Evaluation Infrastructure**: **ACTIVE in 1.4.0a1.** Evaluation Vault, contamination firewall, and Eval Factory.
+  - [x] **P4.1 — Evaluation Vault + held-out isolation**: immutable eval identity; provenance/license/governance propagation; task/language/modality metadata; explicit `held_out=true`; deterministic snapshots/releases; separate evaluation-only authority; Knowledge Library and Dataset Factory fail-closed guards; deliberate contamination, corrupt-guard, tamper, post-snapshot mutation, and cross-root acceptance.
+  - [ ] **P4.2 — Contamination firewall and Eval Factory foundation**: near/semantic held-out matching, evaluation execution contracts, scoring adapters, and result lineage without exposing eval membership to training authorities.
 - [ ] **Phase 5 — Training Optimization**: measured data-mixture optimization.
 - [ ] **Phase 6 — Cognitive Runtime**: memory, RAG, thinking control, uncertainty recovery, and behavior policies.
 - [ ] **Phase 7 — Plugin Runtime**: native tools, MCP compatibility, and permissions.
 - [ ] **Phase 8 — Data Flywheel**: eval-driven weakness and knowledge-gap discovery.
 
-**Current roadmap position: Phase 1 complete; Phase 2 complete in 1.2.0; Phase 3 — Dataset Factory 2.0 complete in 1.3.0 with canonical release evidence; Phase 4 — Evaluation Infrastructure is next.**
+**Current roadmap position: Phase 1 complete; Phase 2 complete in 1.2.0; Phase 3 — Dataset Factory 2.0 complete in 1.3.0 with canonical release evidence; Phase 4 — Evaluation Infrastructure ACTIVE, P4.1 accepted in 1.4.0a1, P4.2 next.**
 
 ## Historical implementation phases — Chimera v2 1.0 core
 

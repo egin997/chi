@@ -228,7 +228,7 @@ class GraphService:
         if manifest_path.exists():
             verification=self.verify(graph_id)
             if verification.valid and verification.current:
-                return GraphBuildReport(graph_id, admission.relation_snapshot, verification.node_count, verification.edge_count, str(directory.relative_to(self.vault.config.root)), True)
+                return GraphBuildReport(graph_id, admission.relation_snapshot, verification.node_count, verification.edge_count, directory.relative_to(self.vault.config.root).as_posix(), True)
         directory.mkdir(parents=True, exist_ok=True)
         with SQLiteVault(self.vault.config.database_path) as database:
             registry = database.connection.execute(
@@ -267,7 +267,7 @@ class GraphService:
         }
         manifest_bytes=(json.dumps(manifest,indent=2,sort_keys=True,ensure_ascii=False)+"\n").encode("utf-8")
         temp=manifest_path.with_suffix(".json.tmp"); temp.write_bytes(manifest_bytes); temp.replace(manifest_path)
-        graph_path=str(directory.relative_to(self.vault.config.root))
+        graph_path=directory.relative_to(self.vault.config.root).as_posix()
         manifest_checksum=sha256_bytes(manifest_bytes)
         with SQLiteVault(self.vault.config.database_path) as database:
             existing=database.connection.execute("SELECT * FROM graph_projections WHERE id=?",(graph_id,)).fetchone()
@@ -305,7 +305,7 @@ class GraphService:
         else:
             if str(registry["manifest_checksum"]) != manifest_checksum:
                 errors.append("manifest registry checksum mismatch")
-            if str(registry["graph_path"]) != str(directory.relative_to(self.vault.config.root)):
+            if str(registry["graph_path"]) != directory.relative_to(self.vault.config.root).as_posix():
                 errors.append("graph registry path mismatch")
             if str(registry["relation_snapshot"]) != str(manifest.get("relation_snapshot", "")):
                 errors.append("graph registry snapshot mismatch")

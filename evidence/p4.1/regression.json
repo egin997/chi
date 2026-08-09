@@ -1,0 +1,18 @@
+{
+  "compileall": {
+    "command": "python -m compileall -q src tests scripts",
+    "status": "passed"
+  },
+  "contract": "chimera.p4_1_regression_evidence.v1",
+  "regression": {
+    "collected": 204,
+    "command": "pytest -q",
+    "duration_seconds": 150,
+    "exit_code": 0,
+    "failed": 0,
+    "passed": 204,
+    "skipped": 0,
+    "terminal_completed": true
+  },
+  "version": "1.4.0a1"
+}

@@ -5,6 +5,8 @@ import sqlite3
 from pathlib import Path
 from typing import Any, Iterable
 
+from chimera.evaluation_vault.guard import assert_training_samples_allowed
+
 VAULT_SCHEMA_VERSION = 10
 
 SCHEMA = """
@@ -1213,6 +1215,11 @@ class SQLiteVault:
         dataset: dict[str, Any],
         samples: list[dict[str, Any]],
     ) -> None:
+        assert_training_samples_allowed(
+            self.path.parent,
+            samples,
+            boundary="authoritative dataset registry persistence",
+        )
         existing = self.connection.execute(
             "SELECT fingerprint FROM datasets WHERE id = ?", (dataset["id"],)
         ).fetchone()

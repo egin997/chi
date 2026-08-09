@@ -6,6 +6,7 @@ from typing import Any, Callable
 
 from chimera import __version__
 from chimera.compiler.exporters import export_payload, write_json, write_jsonl
+from chimera.evaluation_vault.guard import assert_training_samples_allowed
 from chimera.compiler.coverage import epistemic_coverage, language_persona_coverage, tool_trajectory_coverage
 from chimera.compiler.generation import GeneratedSample, generate_samples
 from chimera.compiler.lineage import bind_documents_to_snapshot, governance_errors
@@ -317,6 +318,11 @@ class TextDatasetCompiler:
                 else now
             )
 
+            assert_training_samples_allowed(
+                self.vault.config.root,
+                unique_samples,
+                boundary="text dataset artifact materialization",
+            )
             derived_file = self.vault.config.derived_path / dataset_id / "samples.jsonl"
             export_file = (
                 self.vault.config.exports_path
@@ -360,7 +366,7 @@ class TextDatasetCompiler:
                     ]
                     count, checksum = write_jsonl(split_path, rows)
                     split_files[split_name] = {
-                        "path": str(split_path.relative_to(self.vault.config.root)),
+                        "path": split_path.relative_to(self.vault.config.root).as_posix(),
                         "sha256": checksum,
                         "sample_count": count,
                     }
@@ -477,11 +483,11 @@ class TextDatasetCompiler:
                 "fingerprint": dataset_fingerprint,
                 "files": {
                     "canonical_samples": {
-                        "path": str(derived_file.relative_to(self.vault.config.root)),
+                        "path": derived_file.relative_to(self.vault.config.root).as_posix(),
                         "sha256": derived_checksum,
                     },
                     "export": {
-                        "path": str(export_file.relative_to(self.vault.config.root)),
+                        "path": export_file.relative_to(self.vault.config.root).as_posix(),
                         "sha256": export_checksum,
                     },
                     "splits": split_files,
@@ -505,8 +511,8 @@ class TextDatasetCompiler:
                     "rejected_count": rejected_count,
                     "quality_score": quality_score,
                     "fingerprint": dataset_fingerprint,
-                    "export_path": str(export_file.relative_to(self.vault.config.root)),
-                    "manifest_path": str(manifest_file.relative_to(self.vault.config.root)),
+                    "export_path": export_file.relative_to(self.vault.config.root).as_posix(),
+                    "manifest_path": manifest_file.relative_to(self.vault.config.root).as_posix(),
                     "created_at": created_at,
                     "updated_at": now,
                 },

@@ -1,0 +1,44 @@
+{
+  "all_release_checks_passed": true,
+  "artifacts": {
+    "chimera-1.4.0a1-p4.1-source.zip": {
+      "sha256": "d58f104193a456c07ed44abee7cf0300ce3d7780a971369d533068951b01df59",
+      "size": 422184
+    },
+    "chimera_knowledge_compiler-1.4.0a1-py3-none-any.whl": {
+      "sha256": "2559db029e3b4faab9b5259078b01f7ab97d78d3e3c99e4e5cc1b495e8d16570",
+      "size": 263870
+    },
+    "chimera_knowledge_compiler-1.4.0a1.tar.gz": {
+      "sha256": "22e9e4c7b6f28a85c7be16fffbb90f06bc6c525bc8786e0e85109a58151095c4",
+      "size": 255333
+    },
+    "p4_1_acceptance.json": {
+      "sha256": "0920346eb93eab4ae7e34903d331c4f3103d7e8caad47bca96adf4c46b2e57ae",
+      "size": 4554
+    }
+  },
+  "clean_room": {
+    "compileall": true,
+    "p4_1_acceptance": "passed",
+    "p4_1_unit_tests": "..........                                                               [100%]"
+  },
+  "clean_wheel_install": {
+    "import_passed": true,
+    "reported_version": "1.4.0a1"
+  },
+  "contract": "chimera.p4_1_release_verification.v1",
+  "package_reproducibility": {
+    "byte_identical": true,
+    "hashes": {
+      "chimera_knowledge_compiler-1.4.0a1-py3-none-any.whl": "2559db029e3b4faab9b5259078b01f7ab97d78d3e3c99e4e5cc1b495e8d16570",
+      "chimera_knowledge_compiler-1.4.0a1.tar.gz": "22e9e4c7b6f28a85c7be16fffbb90f06bc6c525bc8786e0e85109a58151095c4"
+    }
+  },
+  "source": {
+    "file_count": 195,
+    "fingerprint": "940cd69849205c2801f71e4ff60233c06bcc89edcfd61aadea20ef53de3a0c3d",
+    "zip_reproducible": true
+  },
+  "version": "1.4.0a1"
+}

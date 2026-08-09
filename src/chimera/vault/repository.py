@@ -8,6 +8,7 @@ from typing import Any
 from chimera.collector.filesystem import FileCandidate, iter_text_files
 from chimera.core.config import StorageConfig
 from chimera.core.errors import IntegrityError
+from chimera.evaluation_vault.guard import assert_document_allowed
 from chimera.core.models import (
     Document,
     OCRRegion,
@@ -207,6 +208,12 @@ class KnowledgeVault:
     ) -> IngestionOutcome:
         raw_checksum = sha256_bytes(raw_bytes)
         normalized = normalize_text(document.content)
+        assert_document_allowed(
+            self.config.root,
+            normalized,
+            metadata=document.metadata,
+            provenance=document.provenance,
+        )
         normalized_checksum = sha256_text(normalized)
         document_id = stable_id("doc", normalized_checksum)
         selected_raw_store = raw_store or self.raw_store
@@ -235,8 +242,8 @@ class KnowledgeVault:
                 license_info=document.license,
                 raw_checksum=raw_checksum,
                 normalized_checksum=normalized_checksum,
-                raw_path=str(raw_path.relative_to(self.config.root)),
-                normalized_path=str(normalized_path.relative_to(self.config.root)),
+                raw_path=raw_path.relative_to(self.config.root).as_posix(),
+                normalized_path=normalized_path.relative_to(self.config.root).as_posix(),
             )
         else:
             document_id = str(existing["id"])
@@ -360,7 +367,7 @@ class KnowledgeVault:
             "asset_checksum": media_checksum,
             "annotation_kind": annotation_kind,
             "annotation_checksum": annotation_checksum,
-            "annotation_path": str(annotation_path.relative_to(self.config.root)),
+            "annotation_path": annotation_path.relative_to(self.config.root).as_posix(),
             **annotation_metadata,
         }
         with SQLiteVault(self.config.database_path) as database:
@@ -377,7 +384,7 @@ class KnowledgeVault:
                 asset_id=asset_id,
                 kind=asset_kind,
                 media_type=asset_media_type,
-                path=str(media_path.relative_to(self.config.root)),
+                path=media_path.relative_to(self.config.root).as_posix(),
                 checksum=media_checksum,
                 size_bytes=len(media_bytes),
                 metadata=asset_metadata,
@@ -392,7 +399,7 @@ class KnowledgeVault:
                 metadata={
                     "annotation_kind": annotation_kind,
                     "annotation_checksum": annotation_checksum,
-                    "annotation_path": str(annotation_path.relative_to(self.config.root)),
+                    "annotation_path": annotation_path.relative_to(self.config.root).as_posix(),
                 },
             )
             if annotation_kind == "ocr":
@@ -469,7 +476,7 @@ class KnowledgeVault:
             "asset_checksum": video_checksum,
             "annotation_kind": "video",
             "annotation_checksum": annotation_checksum,
-            "annotation_path": str(annotation_path.relative_to(self.config.root)),
+            "annotation_path": annotation_path.relative_to(self.config.root).as_posix(),
             **annotation_metadata,
         }
         scoped_annotations: list[dict[str, Any]] = []
@@ -501,7 +508,7 @@ class KnowledgeVault:
                 asset_id=video_asset_id,
                 kind="video",
                 media_type=video_media_type,
-                path=str(video_path.relative_to(self.config.root)),
+                path=video_path.relative_to(self.config.root).as_posix(),
                 checksum=video_checksum,
                 size_bytes=len(video_bytes),
                 metadata=video_metadata,
@@ -516,7 +523,7 @@ class KnowledgeVault:
                 metadata={
                     "annotation_kind": "video",
                     "annotation_checksum": annotation_checksum,
-                    "annotation_path": str(annotation_path.relative_to(self.config.root)),
+                    "annotation_path": annotation_path.relative_to(self.config.root).as_posix(),
                 },
             )
             database.replace_transcript_segments(
@@ -594,7 +601,7 @@ class KnowledgeVault:
                 asset_id=asset_id,
                 kind=kind,
                 media_type=media_type,
-                path=str(path.relative_to(self.config.root)),
+                path=path.relative_to(self.config.root).as_posix(),
                 checksum=checksum,
                 size_bytes=len(data),
                 metadata=metadata,
@@ -618,7 +625,7 @@ class KnowledgeVault:
             "id": asset_id,
             "kind": kind,
             "media_type": media_type,
-            "path": str(path.relative_to(self.config.root)),
+            "path": path.relative_to(self.config.root).as_posix(),
             "checksum": checksum,
             "size_bytes": len(data),
             "origin": "derived",

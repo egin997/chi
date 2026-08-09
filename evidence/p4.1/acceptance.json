@@ -1,0 +1,122 @@
+{
+  "all_acceptance_criteria_passed": true,
+  "authority_audit": {
+    "evaluation_item_authority": true,
+    "evaluation_vault_has_datasets": false,
+    "training_dataset_authority": true,
+    "training_registry_has_eval_items": false
+  },
+  "checks": {
+    "contamination_attempts_left_no_rows": true,
+    "corrupt_guard_fails_closed": true,
+    "cross_root_reproducible": true,
+    "explicit_held_out_marker_blocked": true,
+    "governance_propagated": true,
+    "held_out_semantics": true,
+    "knowledge_ingestion_contamination_blocked": true,
+    "language_coverage": true,
+    "legacy_attempt_left_no_training_artifacts": true,
+    "legacy_training_compilation_blocked": true,
+    "license_and_provenance_propagated": true,
+    "manual_review_preserved": true,
+    "modality_coverage": true,
+    "no_second_training_authority": true,
+    "post_snapshot_isolation": true,
+    "realistic_corpus_volume": true,
+    "registry_hook_blocked": true,
+    "release_verifies": true,
+    "tamper_detection": true,
+    "task_coverage": true
+  },
+  "contract": "chimera.evaluation_vault_p4_1_acceptance.v1",
+  "corpus": {
+    "dimensions": {
+      "language": {
+        "en-US": 4,
+        "es-ES": 4,
+        "fr-FR": 4,
+        "id-ID": 4
+      },
+      "modality": {
+        "audio": 2,
+        "image": 3,
+        "text": 8,
+        "video": 3
+      },
+      "task": {
+        "cognitive_recovery": 2,
+        "ocr_extraction": 1,
+        "question_answering": 4,
+        "speech_transcription": 2,
+        "temporal_reasoning": 3,
+        "tool_policy": 2,
+        "visual_question_answering": 2
+      }
+    },
+    "governance_counts": {
+      "admitted": 15,
+      "manual_review": 1
+    },
+    "item_count": 16,
+    "sha256": "45360c9660dcb1555b7b484cc01d3828a145a60fe5607104990a706373c24ff5"
+  },
+  "corrupt_guard_fixture": {
+    "blocked": true,
+    "error": "Evaluation Vault contamination guard is unavailable; training boundary failed closed"
+  },
+  "isolation_fixtures": {
+    "authoritative_registry_marker": {
+      "blocked": true,
+      "error": "held-out evaluation marker rejected at authoritative dataset registry persistence"
+    },
+    "dataset_registry_count": 0,
+    "exact_eval_prompt_ingestion": {
+      "blocked": true,
+      "error": "held-out evaluation content rejected at Knowledge Vault ingestion; matching item identities: eval-c2f4359589b9a8daeb4b51cf"
+    },
+    "explicit_marker_ingestion": {
+      "blocked": true,
+      "error": "held-out evaluation marker rejected at Knowledge Vault ingestion"
+    },
+    "knowledge_document_count": 0
+  },
+  "legacy_compilation_fixture": {
+    "blocked": true,
+    "dataset_registry_count": 0,
+    "error": "held-out evaluation content rejected at text dataset artifact materialization; matching item identities: eval-52876600c970456806028bda",
+    "jsonl_artifact_count": 0
+  },
+  "milestone": "P4.1 — Evaluation Vault + held-out isolation",
+  "milestone_status": "passed",
+  "next_milestone": "P4.2 — contamination firewall and Eval Factory foundation",
+  "phase_status": "active",
+  "post_snapshot_fixtures": {
+    "api_mutation_rejected": true,
+    "later_item_excluded": true,
+    "old_release_identity_stable": true,
+    "old_snapshot_byte_stable": true
+  },
+  "release": {
+    "items_sha256": "059834a4c0ef177c5f2391c75b7f738873cd74cb33ce79f591eb352a4806f954",
+    "manifest_sha256": "c3e5c708d05d983bfa98452e87b7bb4d860c23137312dc46d02093032963d449",
+    "release_fingerprint": "feec6597289579009d30557691a0c72a87fadfcd6281e38bd6e8e957bb136d57",
+    "release_id": "evalrel-feec6597289579009d305576",
+    "snapshot_fingerprint": "729b9fd180e1b883b18182c8c232f50e932cd5b433bb59526f0e2eaaf482a5b1",
+    "snapshot_id": "evalsnap-729b9fd180e1b883b18182c8"
+  },
+  "reproducibility": {
+    "items_byte_identical": true,
+    "manifest_byte_identical": true,
+    "release_fingerprint": true,
+    "release_id": true,
+    "snapshot_fingerprint": true,
+    "snapshot_id": true
+  },
+  "roadmap_phase": "Phase 4 — Evaluation Infrastructure",
+  "scope_note": "P4.1 proves immutable held-out identity, governance propagation, deterministic frozen release identity, exact-content and explicit-marker isolation, and fail-closed training authority hooks. Near/semantic contamination scoring and Eval Factory orchestration remain P4.2 work.",
+  "tamper_fixtures": {
+    "release_tamper_detected": true,
+    "snapshot_tamper_detected": true
+  },
+  "version": "1.4.0a1"
+}
