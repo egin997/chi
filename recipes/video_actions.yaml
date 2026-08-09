@@ -1,0 +1,23 @@
+schema_version: chimera.recipe.video.v1
+name: indonesian-video-actions
+version: 1.0.0
+task: action_event_description
+input:
+  latest_only: true
+  source_kinds:
+    - video_temporal
+  languages:
+    - id
+validation:
+  min_text_chars: 5
+  max_text_chars: 4000
+  max_frame_distance_ms: 1000
+  require_video_integrity: true
+  require_frame_integrity: true
+  require_transcript_alignment: false
+license_policy:
+  require_known: true
+output:
+  format: chimera_video_jsonl_v1
+metadata:
+  description: Dataset deskripsi aksi berbasis anotasi temporal yang telah divalidasi.

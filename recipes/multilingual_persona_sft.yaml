@@ -1,0 +1,51 @@
+name: multilingual-persona-sft
+version: 2.0.0a2
+task: instruction_sft
+input:
+  source: knowledge_vault
+  latest_only: true
+  languages: [id-ID, en-US, fr-FR, es-ES]
+chunking:
+  algorithm: paragraph-v1
+  max_chars: 1200
+  overlap_chars: 0
+  min_chars: 80
+language:
+  mode: source
+  prompt_mode: localized_defaults
+  require_known: true
+personas:
+  - id: formal
+    system_prompt: Use a formal and precise style without adding, removing, or changing facts.
+    assistant_prefix: "Answer: "
+    tags: [formal, precise]
+    localizations:
+      id:
+        system_prompt: Gunakan gaya formal dan presisi tanpa menambah, menghapus, atau mengubah fakta.
+        assistant_prefix: "Jawaban: "
+      fr:
+        assistant_prefix: "Réponse : "
+      es:
+        assistant_prefix: "Respuesta: "
+  - id: friendly
+    system_prompt: Use a friendly and clear style without adding, removing, or changing facts.
+    assistant_prefix: "Sure — "
+    tags: [friendly, clear]
+    localizations:
+      id:
+        system_prompt: Gunakan gaya ramah dan jelas tanpa menambah, menghapus, atau mengubah fakta.
+        assistant_prefix: "Tentu — "
+validation:
+  require_grounding: true
+split:
+  enabled: true
+  strategy: lineage-group-hash-v1
+  train_ratio: 0.9
+  validation_ratio: 0.05
+  test_ratio: 0.05
+  seed: multilingual-persona-v1
+governance:
+  manual_review: preserve
+  require_commercial_allowed: false
+output:
+  format: generic_messages

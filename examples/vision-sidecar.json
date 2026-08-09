@@ -1,0 +1,33 @@
+{
+  "schema_version": "chimera.vision.v1",
+  "engine": {"name": "human-review", "version": "1"},
+  "language": "id",
+  "license": {"spdx": "CC-BY-4.0"},
+  "annotations": [
+    {
+      "task": "image_captioning",
+      "caption": "Seekor kucing tidur di atas meja."
+    },
+    {
+      "task": "visual_question_answering",
+      "question": "Hewan apa yang terlihat?",
+      "answer": "Seekor kucing."
+    },
+    {
+      "task": "image_text_matching",
+      "text": "Seekor kucing tidur di atas meja.",
+      "match": true
+    },
+    {
+      "task": "region_description",
+      "description": "Kepala kucing",
+      "bbox": {"x": 0.1, "y": 0.2, "width": 0.3, "height": 0.4, "unit": "normalized"}
+    },
+    {
+      "task": "document_understanding",
+      "instruction": "Sebutkan judul dokumen pada gambar.",
+      "response": "Laporan Tahunan."
+    }
+  ],
+  "metadata": {"reviewed": true}
+}

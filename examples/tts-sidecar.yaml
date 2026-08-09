@@ -1,0 +1,12 @@
+schema_version: chimera.tts.sidecar.v1
+items:
+  - text: "Chimera menyimpan data secara reproducible."
+    audio: ./speech.wav
+    voice:
+      id: human-id-001
+      language: id
+      gender: unspecified
+    license:
+      spdx: CC0-1.0
+    metadata:
+      reviewed: true

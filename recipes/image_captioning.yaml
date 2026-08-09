@@ -1,0 +1,18 @@
+schema_version: chimera.recipe.vision.v1
+name: image-captioning-id
+version: 1.0.0
+task: image_captioning
+input:
+  latest_only: true
+  source_kinds:
+    - image_vision
+validation:
+  min_text_chars: 3
+  max_text_chars: 2000
+  require_image_integrity: true
+license_policy:
+  require_known: true
+  denied:
+    - proprietary-restricted
+output:
+  format: chimera_multimodal_jsonl_v1

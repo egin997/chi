@@ -1,0 +1,31 @@
+schema_version: chimera.recipe.tts.v1
+name: indonesian-tts
+version: 1.0.0
+task: text_to_speech
+input:
+  source: knowledge_vault
+  latest_only: true
+  languages:
+    - id
+chunking:
+  algorithm: paragraph-v1
+  max_chars: 500
+  min_chars: 20
+  overlap_chars: 0
+generation:
+  engine: sidecar
+  manifest: ../examples/tts-sidecar.yaml
+  max_samples: 1000
+validation:
+  max_text_chars: 500
+  min_duration_ms: 100
+  max_duration_ms: 120000
+  min_sample_rate_hz: 8000
+  max_sample_rate_hz: 48000
+  allowed_channels:
+    - 1
+    - 2
+license_policy:
+  require_known: true
+output:
+  format: chimera_tts_jsonl_v1

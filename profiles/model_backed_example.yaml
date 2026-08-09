@@ -1,0 +1,29 @@
+schema_version: chimera.semantic_dedup.v1
+name: local-token-vector-example
+version: 1.0.0
+input:
+  latest_only: true
+embedding:
+  backend: local_token_vectors_v1
+  dimensions: 32
+  min_token_length: 2
+  model_path: ../examples/token-vector-model.json
+  oov_strategy: zero
+index:
+  backend: sqlite_exact_v1
+candidate:
+  top_k: 20
+  min_vector_similarity: 0.0
+scoring:
+  vector_weight: 1.0
+  token_jaccard_weight: 0.0
+  char_ngram_weight: 0.0
+  length_ratio_weight: 0.0
+thresholds:
+  propose: 0.90
+benchmark:
+  minimum_precision: 0.90
+  minimum_recall: 0.90
+  minimum_f1: 0.90
+  minimum_f1_delta_vs_baseline: 0.50
+  require_model_admission: true

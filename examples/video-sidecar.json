@@ -1,0 +1,44 @@
+{
+  "schema_version": "chimera.video.v1",
+  "engine": {"name": "human-review", "version": "1"},
+  "language": "id",
+  "license": {"spdx": "CC-BY-4.0"},
+  "text": "Seorang pekerja membuka kotak lalu mengangkat produk.",
+  "segments": [
+    {
+      "start_ms": 0,
+      "end_ms": 3200,
+      "text": "Seorang pekerja membuka kotak lalu mengangkat produk.",
+      "speaker": "NARRATOR",
+      "confidence": 1.0
+    }
+  ],
+  "frames": [0, 1000, 2000, 3000],
+  "annotations": [
+    {
+      "task": "frame_captioning",
+      "timestamp_ms": 1000,
+      "caption": "Pekerja membuka bagian atas kotak."
+    },
+    {
+      "task": "action_event_description",
+      "start_ms": 600,
+      "end_ms": 2600,
+      "description": "Pekerja membuka kotak dan mengangkat produk dari dalamnya."
+    },
+    {
+      "task": "temporal_question_answering",
+      "start_ms": 600,
+      "end_ms": 2600,
+      "question": "Apa yang dilakukan pekerja setelah membuka kotak?",
+      "answer": "Ia mengangkat produk dari dalam kotak."
+    },
+    {
+      "task": "timestamped_transcript",
+      "start_ms": 0,
+      "end_ms": 3200,
+      "text": "Seorang pekerja membuka kotak lalu mengangkat produk."
+    }
+  ],
+  "metadata": {"reviewed": true}
+}

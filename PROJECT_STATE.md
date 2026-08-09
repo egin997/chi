@@ -1,0 +1,15 @@
+# Project State
+- Project: Chimera v2 + Chimera Publisher + Knowledge Library + Dataset Factory
+- Roadmap phase: Phase 3 — Dataset Factory 2.0 COMPLETE in 1.3.0
+- Active roadmap transition: Phase 4 — Evaluation Infrastructure is next
+- Version: 1.3.0
+- Verified baseline: 1.2.0 (Knowledge Library 2.0)
+- Publisher baseline: Publisher 1.0 remains a protected regression contract
+- Knowledge Library baseline: 1.2.0 remains frozen; Vault metadata + immutable objects remain authoritative
+- Dataset authority: existing Vault datasets/dataset_samples registry remains authoritative; Dataset Factory 2.0 extends the existing compiler pipeline rather than creating a parallel registry
+- Dataset lineage rule: every strategic Phase 3 dataset release must bind to an immutable Knowledge Library snapshot and preserve the parent fingerprint in sample/manifest metadata
+- Split rule: source-lineage connected components must never cross train/validation/test boundaries
+- Governance rule: uncertainty/license/manual-review state is propagated or explicitly filtered; it must not be silently erased
+- Reproducibility rule: deterministic acceptance uses fixed logical inputs + injectable clock and must reproduce dataset ID/fingerprint/export/manifest across roots
+- Phase 3 completion requires the canonical 1.3.0 release verification artifacts; source status alone is not sufficient evidence
+- Next roadmap phase: Phase 4 — Evaluation Infrastructure

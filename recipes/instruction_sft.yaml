@@ -1,0 +1,22 @@
+name: instruction_sft
+version: 1.0.0
+task: instruction_sft
+input:
+  source: knowledge_vault
+  latest_only: true
+chunking:
+  algorithm: paragraph-v1
+  max_chars: 1400
+  overlap_chars: 80
+  min_chars: 80
+generation:
+  strategy: extractive_template
+  instruction_template: 'Jelaskan bagian ke-{index} dari topik berikut secara akurat: {title}'
+validation:
+  min_user_chars: 12
+  min_assistant_chars: 40
+  max_user_chars: 500
+  max_assistant_chars: 1400
+  require_grounding: true
+output:
+  format: chatml

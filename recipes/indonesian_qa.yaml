@@ -1,0 +1,32 @@
+name: indonesian_qa
+version: 1.0.0
+task: question_answering
+input:
+  source: knowledge_vault
+  latest_only: true
+  languages: [id, und]
+  media_types: [text/plain, text/markdown, text/html]
+chunking:
+  algorithm: paragraph-v1
+  max_chars: 1400
+  overlap_chars: 120
+  min_chars: 80
+generation:
+  strategy: extractive_template
+  samples_per_chunk: 2
+  system_prompt: Jawab hanya berdasarkan konteks yang diberikan.
+  question_template: |-
+    Berdasarkan konteks berikut, sebutkan informasi eksplisit ke-{index}.
+
+    Konteks:
+    {chunk}
+validation:
+  min_user_chars: 20
+  min_assistant_chars: 12
+  max_user_chars: 4000
+  max_assistant_chars: 1400
+  require_grounding: true
+output:
+  format: generic_messages
+metadata:
+  description: Baseline QA ekstraktif untuk menguji pipeline compiler secara reproducible.

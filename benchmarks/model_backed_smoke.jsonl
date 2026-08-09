@@ -1,0 +1,2 @@
+{"id": "semantic-positive", "left": "cat sleeps couch", "right": "feline rests sofa", "label": "duplicate"}
+{"id": "semantic-negative", "left": "cat sleeps couch", "right": "gold inflation rises", "label": "different"}

@@ -1,0 +1,28 @@
+name: indonesian_summary
+version: 1.0.0
+task: summarization
+input:
+  source: knowledge_vault
+  latest_only: true
+  languages: [id, und]
+chunking:
+  algorithm: paragraph-v1
+  max_chars: 1800
+  overlap_chars: 100
+  min_chars: 100
+generation:
+  strategy: extractive_template
+  summary_sentences: 2
+  summary_template: |-
+    Ringkas konteks berikut tanpa menambahkan informasi baru.
+
+    Konteks:
+    {chunk}
+validation:
+  min_user_chars: 20
+  min_assistant_chars: 20
+  max_user_chars: 5000
+  max_assistant_chars: 1800
+  require_grounding: true
+output:
+  format: sharegpt

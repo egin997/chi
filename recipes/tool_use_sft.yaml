@@ -1,0 +1,62 @@
+name: tool-use-sft-example
+version: 2.0.0a4
+task: tool_sft
+input:
+  source: knowledge_vault
+  metadata:
+    suite: tool-use-example
+chunking:
+  max_chars: 800
+  overlap_chars: 0
+  min_chars: 20
+generation:
+  strategy: tool_policy_v1
+  system_prompt: Use bounded tools only when immutable snapshot evidence requires them; never guess.
+language:
+  mode: source
+  prompt_mode: localized_defaults
+  require_known: true
+tool_use:
+  enabled: true
+  retry_limit: 1
+  tools:
+    - name: catalog_lookup
+      description: Read current catalog status fields.
+      predicates: [status]
+      required_permissions: [catalog.read]
+  probes:
+    - id: status-probe
+      anchor_document_id: REPLACE_WITH_SNAPSHOT_DOCUMENT_ID
+      subject: service:example
+      predicates: [status]
+      question: What is the current service status?
+      language: en-US
+      allowed_tools: [catalog_lookup]
+      granted_permissions: [catalog.read]
+      attempts:
+        - tool: catalog_lookup
+          predicate: status
+          attempt: 1
+          status: success
+          result:
+            subject: service:example
+            predicate: status
+            value: online
+            evidence_id: tool:example:status
+validation:
+  min_user_chars: 8
+  min_assistant_chars: 12
+  max_user_chars: 3000
+  max_assistant_chars: 5000
+  require_grounding: true
+split:
+  enabled: true
+  train_ratio: 0.8
+  validation_ratio: 0.1
+  test_ratio: 0.1
+  seed: tool-use-example-v1
+governance:
+  manual_review: preserve
+  require_commercial_allowed: false
+output:
+  format: generic_messages

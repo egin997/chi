@@ -1,0 +1,28 @@
+schema_version: chimera.semantic_dedup.v1
+name: multilingual-near-duplicate-baseline
+version: 1.0.0
+input:
+  latest_only: true
+embedding:
+  backend: hashing_lexical_v1
+  dimensions: 384
+  min_token_length: 2
+  word_ngram_max: 2
+  char_ngram_min: 3
+  char_ngram_max: 5
+index:
+  backend: sqlite_exact_v1
+candidate:
+  top_k: 20
+  min_vector_similarity: 0.45
+scoring:
+  vector_weight: 0.50
+  token_jaccard_weight: 0.25
+  char_ngram_weight: 0.20
+  length_ratio_weight: 0.05
+thresholds:
+  propose: 0.78
+benchmark:
+  minimum_precision: 0.80
+  minimum_recall: 0.70
+  minimum_f1: 0.75

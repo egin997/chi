@@ -1,0 +1,65 @@
+kind: publication
+version: "1"
+id: demo-ebook
+title: Panduan Produktivitas AI untuk Seller Online
+subtitle: Golden-test publication dari Chimera Publisher 1.0
+author: Chimera Publisher
+publication_type: ebook
+language: id
+audience: seller online pemula
+objective: >
+  Menjelaskan cara menggunakan pengetahuan yang tersimpan untuk membantu
+  pekerjaan seller tanpa menciptakan statistik, testimoni, atau jaminan palsu.
+
+sources:
+  latest_only: true
+  source_kinds:
+    - filesystem
+  topics:
+    - produktivitas AI
+    - layanan pelanggan
+    - perencanaan konten
+  snapshot: latest
+  maximum_chunks_per_section: 2
+  minimum_relevance_score: 0.05
+
+structure:
+  chapter_count: 2
+  sections_per_chapter: 2
+  target_words_per_chapter: 500
+
+policy:
+  license:
+    allowed:
+      - internal
+    reject_unknown: true
+    assume_local_unknown_internal: true
+
+quality:
+  minimum_score: 70
+
+generation:
+  provider: fake
+  temperature: 0.0
+  max_retries: 2
+  citation_style: footnote
+  require_evidence: true
+
+chunking:
+  max_chars: 700
+  overlap_chars: 60
+  min_chars: 80
+  algorithm: paragraph-v1
+
+output:
+  directory: exports/publications
+  formats:
+    - markdown
+    - html
+    - docx
+    - pdf
+    - epub
+
+metadata:
+  publication_modified: "2026-08-07T00:00:00+00:00"
+  milestone: publisher-1.0-golden-demo

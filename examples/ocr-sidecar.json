@@ -1,0 +1,15 @@
+{
+  "schema_version": "chimera.ocr.v1",
+  "engine": {"name": "manual", "version": "1"},
+  "language": "id",
+  "text": "Contoh teks dokumen",
+  "regions": [
+    {
+      "text": "Contoh teks dokumen",
+      "bbox": {"x": 32, "y": 48, "width": 420, "height": 52, "unit": "pixel"},
+      "confidence": 0.99,
+      "page_number": 1
+    }
+  ],
+  "metadata": {}
+}

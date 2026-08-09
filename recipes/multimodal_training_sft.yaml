@@ -1,0 +1,22 @@
+schema_version: chimera.recipe.multimodal_training.v1
+name: multimodal-training-sft
+version: 2.0.0a5
+modalities: [ocr, stt, vision, video]
+languages: []
+vision_tasks: []
+video_tasks: []
+split:
+  enabled: true
+  strategy: lineage-group-hash-v1
+  train_ratio: 0.8
+  validation_ratio: 0.1
+  test_ratio: 0.1
+  seed: chimera-multimodal-split-v1
+governance:
+  manual_review: preserve
+  require_commercial_allowed: false
+require_asset_integrity: true
+require_annotation_snapshot_match: true
+output_format: chimera_multimodal_training_jsonl_v1
+metadata:
+  purpose: training

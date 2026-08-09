@@ -1,0 +1,8 @@
+{"id":"id-near-1","left":"Kucing hitam itu tidur di atas sofa ruang tamu.","right":"Kucing hitam tidur di atas sofa ruang tamu.","label":"duplicate"}
+{"id":"id-near-2","left":"Chimera menyimpan data mentah tanpa menimpanya.","right":"Chimera menyimpan data mentah tanpa pernah menimpanya.","label":"duplicate"}
+{"id":"id-near-3","left":"Pengguna dapat melanjutkan crawler setelah proses berhenti.","right":"Pengguna bisa melanjutkan crawler setelah proses berhenti.","label":"duplicate"}
+{"id":"en-near-1","left":"The system stores the original source and its provenance.","right":"The system stores the original source together with its provenance.","label":"duplicate"}
+{"id":"id-diff-1","left":"Kucing hitam itu tidur di atas sofa ruang tamu.","right":"Harga emas naik setelah laporan inflasi diterbitkan.","label":"different"}
+{"id":"id-diff-2","left":"Chimera menyimpan data mentah tanpa menimpanya.","right":"Video direkam menggunakan kamera dengan lensa telefoto.","label":"different"}
+{"id":"id-diff-3","left":"Pengguna dapat melanjutkan crawler setelah proses berhenti.","right":"Resep sup membutuhkan bawang, wortel, dan kaldu.","label":"different"}
+{"id":"en-diff-1","left":"The system stores the original source and its provenance.","right":"A solar eclipse occurs when the Moon blocks the Sun.","label":"different"}
